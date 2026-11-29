@@ -79,6 +79,11 @@ Chaque entrée donne le symptôme, la cause et ce qu'il faut faire. Ajoute une e
 - **Cause** : Chrome n'a qu'une instance : lancé une seconde fois, il ouvre sa fenêtre là où tourne la première (« Ouverture dans une session de navigateur existante »).
 - **Solution** : fermer Chrome sur l'autre bureau (TV ou administration) avant de le lancer.
 
+### L'agent PolicyKit échoue au démarrage : « No session for pid » (29/11/2026)
+- **Cause** : `polkit-kde-authentication-agent-1` s'enregistre auprès de PolicyKit, qui demande la session logind du processus. Le bureau d'administration tourne dans le gestionnaire utilisateur systemd, sans session logind, donc l'enregistrement échoue. Même problème sous s6 sur SteamBox, où l'agent a été retiré.
+- **Effet** : aucune boîte de dialogue pour les actions graphiques réservées à root (réseau, date, disques, Discover). `sudo` en terminal n'est pas touché.
+- **Solution** : l'entrée `/etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop` de l'image porte `Hidden=true`. Pour une vraie boîte de dialogue, il faudrait lancer le bureau d'administration dans une session logind.
+
 ## Son et manette
 
 ### Le récepteur ds5-usbip ne joue que du silence (22/11/2026)

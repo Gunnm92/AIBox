@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PolicyKit Authentication Agent
+Exec=/usr/lib/polkit-kde-authentication-agent-1
+# aibox : agent retiré. Il exige une session logind, que le bureau
+# d'administration (user manager, sans session) n'a pas : il échoue à chaque
+# démarrage (« No session for pid »). sudo reste utilisable en terminal.
+Hidden=true
