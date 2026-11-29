@@ -9,12 +9,12 @@ import (
 )
 
 // modesDs5 : les modes de la manette DualSense.
-// natif : haptiques natives de ds5-usbip, loopback arrêté (défaut).
+// natif : haptiques natives (son reçu de SteamBox), loopback arrêté (défaut).
 // son   : vibration tirée du son du PC, loopback ds5-haptics-loopback actif.
 var modesDs5 = []string{"natif", "son"}
 
 const usageDs5Mode = `Usage : aibox ds5-mode [natif|son]
-  natif : haptiques natives de ds5-usbip, loopback arrêté (par défaut)
+  natif : haptiques natives (son reçu de SteamBox), loopback arrêté (par défaut)
   son   : vibration tirée du son du PC (service ds5-haptics-loopback)
   aibox ds5-mode                            mode actuel`
 
@@ -56,7 +56,7 @@ func ds5Mode(e env, args []string, sortie, erreurs io.Writer) int {
 		fmt.Fprintln(sortie, "Dans DS5Dongle-Studio, régler le dongle sur « Replace ».")
 		return e.executer(nil, "systemctl", "--user", "start", "ds5-haptics-loopback")
 	}
-	fmt.Fprintln(sortie, "Manette DualSense : natif (haptiques natives de ds5-usbip, loopback arrêté)")
+	fmt.Fprintln(sortie, "Manette DualSense : natif (haptiques natives, son reçu de SteamBox, loopback arrêté)")
 	fmt.Fprintln(sortie, "Dans DS5Dongle-Studio, régler le dongle sur « Off ».")
 	return e.executer(nil, "systemctl", "--user", "stop", "ds5-haptics-loopback")
 }

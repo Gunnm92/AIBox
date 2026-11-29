@@ -58,7 +58,6 @@ Ils sont dans `/usr/local/lib/aibox/`, hors du `PATH`.
 | `aibox-tv-watch` | Manette allumée ou éteinte (scrute le dongle toutes les 2 s) | Démarre la session TV, ou programme son arrêt | [architecture.md](architecture.md) |
 | `aibox-tv` | `aibox-tv-watch`, `aibox tv-mode` | Session TV sur l'écran réel (`tv-session`). À son démarrage : `llm-unload --tv` | [exploitation.md](exploitation.md#session-tv) |
 | `ds5-haptics-loopback` (utilisateur) | Branchement du dongle (udev), seulement en mode `son` (`aibox ds5-mode son`) : désactivé par défaut | Envoie le son du PC au dongle pour les auto-haptiques | [exploitation.md](exploitation.md#manette-dualsense-dongle-ds5dongle) |
-| `ds5-usbip` (utilisateur) | `aibox-tv-watch` : manette allumée (arrêté à son extinction) ; relancé avec PipeWire et WirePlumber | Reçoit le son de la DualSense envoyé par SteamBox (ds5-usbip, RTP 46100, réglages `/etc/aibox/ds5-usbip-rtp.conf`) et le relie au dongle, et à rien d'autre | [exploitation.md](exploitation.md#manette-dualsense-dongle-ds5dongle) |
 | `steamos-session-select` | « Passer au bureau » dans Steam | Bascule la session TV sur Plasma Bigscreen, pour cette session seulement | [architecture.md](architecture.md) |
 
 ### Services de démarrage

@@ -92,7 +92,7 @@ Chaque entrée donne le symptôme, la cause et ce qu'il faut faire. Ajoute une e
 ### Le son de la manette joué sur la TV sans le dongle (22/11/2026)
 - **Cause** : sans verrou, le flux `ds5_usbip_haptics` peut se rabattre sur la sortie par défaut (TV) si le dongle est absent : haut-parleur et haptiques deviennent des grésillements audibles.
 - **Écarté** : `node.dont-fallback` + `target.object`. Le flux se relie bien si le dongle est déjà là, mais il disparaît quand la sortie arrive après lui (démarrage de PipeWire) et n'est jamais relié (essais du 22/11/2026).
-- **Solution** : le récepteur est en `node.autoconnect = false`, WirePlumber ne le relie jamais. Le script `/usr/local/lib/aibox/ds5-usbip-link` (ExecStartPost de `ds5-usbip.service`) relie ses 4 ports à `ds5_dongle_sink` par `pw-link`. Sans dongle, aucune liaison.
+- **Solution** : le récepteur était en `node.autoconnect = false`, WirePlumber ne le reliait jamais. Le script `ds5-usbip-link`, qui le reliait à `ds5_dongle_sink` par `pw-link`, a été retiré avec `ds5-usbip.service` : le client qui le remplace doit garder ce principe (jamais de liaison vers la TV, aucune liaison sans dongle).
 
 ### Son du PC dans le haut-parleur de la manette
 - **Cause** : c'est voulu. La boucle `ds5-haptics-loopback` envoie le son aux canaux 0/1 du dongle, que le firmware utilise pour les auto-haptiques et le haut-parleur.
@@ -100,7 +100,7 @@ Chaque entrée donne le symptôme, la cause et ce qu'il faut faire. Ajoute une e
 
 ### Pas de haptiques natives dans Ride 6 (et sans doute d'autres jeux récents)
 - **Cause** : le jeu envoie ses haptiques comme un **son 4 canaux** sur la carte son USB de la manette, en n'envoyant que des rapports `0x31` avec les moteurs à 0 (diagnostic SteamBox du 30/09/2026). Sous Windows, il retrouve cette carte son grâce au ContainerId qu'elle partage avec la manette. Wine ne fait pas ce lien.
-- **Pistes** : d'abord ds5-usbip (22/11/2026) : SteamBox envoie le son de la manette émulée en RTP, 4 canaux, haptiques en 3-4 ; AIBox le reçoit et le joue sur le dongle en mode « Off » (`aibox ds5-mode natif`). Le son arrive, mais il reste à vérifier que Ride 6 produit des haptiques sur ce chemin. Autres pistes : les auto-haptiques du dongle (mode Replace, `aibox ds5-mode son`), qui donnent une approximation tirée de la bande-son ; ou faire présenter `ds5_dongle_sink` par Wine comme la carte son de la manette (chantier ouvert).
+- **Pistes** : d'abord le récepteur RTP (ds5-usbip, 22/11/2026, remplacé depuis par un binaire client) : SteamBox envoie le son de la manette émulée en RTP, 4 canaux, haptiques en 3-4 ; AIBox le reçoit et le joue sur le dongle en mode « Off » (`aibox ds5-mode natif`). Le son arrive, mais il reste à vérifier que Ride 6 produit des haptiques sur ce chemin. Autres pistes : les auto-haptiques du dongle (mode Replace, `aibox ds5-mode son`), qui donnent une approximation tirée de la bande-son ; ou faire présenter `ds5_dongle_sink` par Wine comme la carte son de la manette (chantier ouvert).
 - **Attention** : si le dongle est réénuméré pendant le jeu (manette rallumée), un jeu en `HIDRAW=1` perd la manette. Allume la manette **avant** de lancer le jeu.
 
 ### Pas de son 5.1 sur la TV
