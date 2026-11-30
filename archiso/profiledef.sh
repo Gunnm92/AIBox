@@ -40,5 +40,4 @@ file_permissions=(
   ["/etc/aibox/web.htpasswd"]="1000:1000:600"
   ["/etc/aibox/web-tls.key"]="1000:1000:600"
   ["/etc/aibox/nas.cred"]="0:0:600"
-  ["/root/customize_airootfs.sh"]="0:0:755"
 )
