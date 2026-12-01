@@ -34,6 +34,8 @@ openssh
 sudo
 bluez
 bluez-utils
+# Intégration KDE : réglages Bluetooth, applet de la barre, daemon kded
+bluedevil
 
 # Shell de default : fish, avec le résumé de la machine (fastfetch) à l'ouverture
 fish
