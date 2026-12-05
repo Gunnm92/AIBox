@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Application « Bureau » de Moonshine (05/12/2026) : un bureau Plasma complet
+# dans la session du client Moonlight, à sa résolution. startplasma-wayland
+# imbriqué dans le compositeur de Moonshine, comme admin-session l'est dans
+# celui de Selkies (recette « Run a desktop environment » de TIPS.md).
+# Moonshine le lance dans son bac à sable : bus de session, gestionnaire
+# systemd et $XDG_RUNTIME_DIR à lui, son serveur Pulse ; rien ne touche aux
+# sessions TV et d'administration. Sans les unités plasma-*.service
+# (/etc/xdg/startkderc), comme les deux autres Plasma.
+# Dans config.toml, sans steam_integration (sinon seules les fenêtres de
+# Steam ont le clavier).
+set -euo pipefail
+cd "${HOME}"
+
+# KWin imbriqué : WAYLAND_DISPLAY est celui que Moonshine donne (une fenêtre
+# Wayland prend la résolution du flux, pas une fenêtre X11) ; DISPLAY est
+# celui que KWin créera pour son Xwayland, jamais celui de Moonshine.
+# Pas de PULSE_SINK : le son part dans le flux par le serveur Pulse de Moonshine.
+# QT_QPA_PLATFORM : repli X11 pour les applis Qt sans greffon Wayland (AppImage).
+# XDG_DATA_DIRS : applis Flatpak (système et utilisateur) dans le menu.
+unset DISPLAY PULSE_SINK
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE \
+    XDG_SESSION_DESKTOP=plasma DESKTOP_SESSION=plasma \
+    KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 \
+    "QT_QPA_PLATFORM=wayland;xcb" \
+    XDG_DATA_DIRS="${HOME}/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share"
+exec startplasma-wayland
