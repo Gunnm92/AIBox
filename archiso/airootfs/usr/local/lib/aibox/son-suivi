@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# son-suivi (05/12/2026) : le son suit l'écran utilisé, toutes les 2 secondes.
+#   navigateur connecté à Selkies → puits « selkies » (entendu dans le navigateur) ;
+#   session TV démarrée (manette allumée) → sortie de la TV ;
+#   les deux : le dernier arrivé gagne ; aucun des deux : la TV.
+# Comme sur SteamBox, où « selkies » est la sortie par défaut, mais aibox a
+# aussi la TV. Les applis du bureau ont PULSE_SINK=selkies, mais les jeux Wine
+# l'ignorent : ils ouvrent la sortie par défaut du moment.
+# À chaque bascule, la sortie par défaut change, et les flux sur l'autre sortie
+# du couple (TV ou selkies) y passent. Vérifié à chaque tour, pas seulement à
+# la bascule : un flux ouvert sur l'autre sortie (choix retenu par WirePlumber
+# pour une appli) suit aussi. Les flux d'autres sorties (Hermes sur le
+# haut-parleur, haptiques sur le dongle) et les sessions de Moonshine (leur
+# propre serveur Pulse) ne bougent pas.
+# Sortie TV : la sortie par défaut quand ce n'est pas selkies (un choix fait
+# dans Plasma est gardé), sinon la première sortie HDMI.
+set -uo pipefail
+
+SELKIES=selkies
+PORT=8082   # Selkies derrière nginx (aibox-admin-selkies, aibox-admin-web)
+
+# Vrai si un navigateur est connecté : nginx garde une connexion vers Selkies
+# tant que la page est ouverte (WebSocket), aucune sinon (pas de keepalive).
+selkies_connecte() {
+    [[ -n "$(ss -Htn state established "( sport = :$PORT )" 2>/dev/null)" ]]
+}
+
+tv_active() {
+    systemctl is-active --quiet aibox-tv.service
+}
+
+# Index d'une sortie d'après son nom, vide si elle n'existe pas.
+index_sortie() {
+    pactl list short sinks 2>/dev/null | awk -v n="$1" '$2 == n { print $1; exit }'
+}
+
+sortie_tv=""
+retenir_tv() {
+    local d
+    d="$(pactl get-default-sink 2>/dev/null)"
+    if [[ -n "$d" && "$d" != "$SELKIES" ]]; then
+        sortie_tv="$d"
+    elif [[ -z "$sortie_tv" || -z "$(index_sortie "$sortie_tv")" ]]; then
+        sortie_tv="$(pactl list short sinks 2>/dev/null | awk '$2 ~ /^alsa_output\..*hdmi/ { print $2; exit }')"
+    fi
+}
+
+# Sortie par défaut = $1, et les flux de la sortie $2 passent sur $1.
+basculer() {
+    local vers="$1" depuis="$2" iv id flux
+    iv="$(index_sortie "$vers")"; id="$(index_sortie "$depuis")"
+    [[ -n "$iv" ]] || return 0
+    [[ "$(pactl get-default-sink 2>/dev/null)" == "$vers" ]] || {
+        pactl set-default-sink "$vers" && echo "Sortie par défaut : $vers"
+    }
+    [[ -n "$id" ]] || return 0
+    for flux in $(pactl list short sink-inputs 2>/dev/null | awk -v s="$id" '$2 == s { print $1 }'); do
+        pactl move-sink-input "$flux" "$vers" 2>/dev/null && echo "Flux $flux : $depuis → $vers"
+    done
+}
+
+sel_avant=0; tv_avant=0; cible=""
+while true; do
+    if selkies_connecte; then sel=1; else sel=0; fi
+    if tv_active; then tv=1; else tv=0; fi
+    if [[ -z "$cible" ]]; then
+        (( sel && !tv )) && cible=selkies || cible=tv
+    elif (( sel && !sel_avant )); then cible=selkies
+    elif (( tv && !tv_avant )); then cible=tv
+    elif (( !sel && sel_avant )); then cible=tv
+    elif (( !tv && tv_avant && sel )); then cible=selkies
+    fi
+    sel_avant=$sel; tv_avant=$tv
+
+    if [[ "$cible" == tv ]]; then
+        retenir_tv
+        [[ -n "$sortie_tv" ]] && basculer "$sortie_tv" "$SELKIES"
+    else
+        [[ -n "$sortie_tv" ]] || retenir_tv
+        basculer "$SELKIES" "$sortie_tv"
+    fi
+    sleep 2
+done

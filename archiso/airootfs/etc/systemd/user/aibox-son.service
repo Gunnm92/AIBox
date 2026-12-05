@@ -1,0 +1,13 @@
+[Unit]
+Description=Le son suit l'écran utilisé : navigateur (Selkies) ou TV
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service
+
+[Service]
+# Bascule de la sortie par défaut et des flux : /usr/local/lib/aibox/son-suivi.
+ExecStart=/usr/local/lib/aibox/son-suivi
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
