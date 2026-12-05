@@ -73,11 +73,11 @@ Chaque entrée donne le symptôme, la cause et ce qu'il faut faire. Ajoute une e
 
 ### Le son de la TV part dans le navigateur (27/11/2026)
 - **Cause** : la sortie par défaut choisie à la main (`default.configured.audio.sink=selkies`, dans `~/.local/state/wireplumber/default-nodes`, sur le disque) vaut pour tout PipeWire, la TV comprise.
-- **Solution** : depuis le 05/12/2026, `aibox-son.service` choisit la sortie par défaut selon l'écran utilisé (navigateur ou TV) et la remet sur la TV dès que le navigateur se déconnecte ou que la session TV démarre. Sans lui (service arrêté) : ne pas choisir « Navigateur-Selkies » comme sortie par défaut, ou revenir par `pactl set-default-sink alsa_output.pci-0000_c4_00.1.hdmi-surround-extra1`.
+- **Solution** : depuis le 05/12/2026, `aibox-son.service` choisit la sortie par défaut selon l'écran utilisé (navigateur ou TV) et la remet sur la TV dès que le navigateur se déconnecte ou que la session TV démarre (la TV passe avant le navigateur). Sans lui (service arrêté) : ne pas choisir « Navigateur-Selkies » comme sortie par défaut, ou revenir par `pactl set-default-sink alsa_output.pci-0000_c4_00.1.hdmi-surround-extra1`.
 
 ### Pas de son d'un jeu Wine dans Selkies (05/12/2026)
 - **Cause** : Wine (Proton, wsquashfs-launcher) ouvre la sortie par défaut du moment, la TV, et ignore `PULSE_SINK=selkies` des applis du bureau.
-- **Solution** : `aibox-son.service` fait de `selkies` la sortie par défaut pendant qu'un navigateur est connecté et y déplace les flux en cours.
+- **Solution** : `aibox-son.service` fait de `selkies` la sortie par défaut pendant qu'un navigateur est connecté, hors session TV, et y déplace les flux en cours.
 
 ### Chrome s'ouvre sur l'autre bureau (27/11/2026)
 - **Cause** : Chrome n'a qu'une instance : lancé une seconde fois, il ouvre sa fenêtre là où tourne la première (« Ouverture dans une session de navigateur existante »).

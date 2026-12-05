@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # son-suivi (05/12/2026) : le son suit l'écran utilisé, toutes les 2 secondes.
-#   navigateur connecté à Selkies → puits « selkies » (entendu dans le navigateur) ;
-#   session TV démarrée (manette allumée) → sortie de la TV ;
-#   les deux : le dernier arrivé gagne ; aucun des deux : la TV.
+#   session TV démarrée (manette allumée) → sortie de la TV, même avec un
+#     navigateur connecté (choix de l'utilisateur, 05/12/2026) ;
+#   sinon, navigateur connecté à Selkies → puits « selkies » (entendu dans
+#     le navigateur) ;
+#   aucun des deux : la TV.
 # Comme sur SteamBox, où « selkies » est la sortie par défaut, mais aibox a
 # aussi la TV. Les applis du bureau ont PULSE_SINK=selkies, mais les jeux Wine
 # l'ignorent : ils ouvrent la sortie par défaut du moment.
@@ -76,18 +78,10 @@ fixer_capture() {
     done
 }
 
-sel_avant=0; tv_avant=0; cible=""
 while true; do
     if selkies_connecte; then sel=1; else sel=0; fi
     if tv_active; then tv=1; else tv=0; fi
-    if [[ -z "$cible" ]]; then
-        (( sel && !tv )) && cible=selkies || cible=tv
-    elif (( sel && !sel_avant )); then cible=selkies
-    elif (( tv && !tv_avant )); then cible=tv
-    elif (( !sel && sel_avant )); then cible=tv
-    elif (( !tv && tv_avant && sel )); then cible=selkies
-    fi
-    sel_avant=$sel; tv_avant=$tv
+    if (( sel && !tv )); then cible=selkies; else cible=tv; fi
 
     if [[ "$cible" == tv ]]; then
         retenir_tv
