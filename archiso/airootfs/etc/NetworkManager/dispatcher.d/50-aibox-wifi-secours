@@ -1,0 +1,26 @@
+#!/bin/sh
+# Wi-Fi de secours : la radio Wi-Fi est coupée tant qu'un lien filaire est
+# connecté, et rallumée dès qu'il n'y en a plus (câble débranché, DHCP perdu).
+# Le MT7925 porte aussi le Bluetooth : une radio Wi-Fi éteinte le laisse en paix.
+# Au démarrage la radio est allumée (l'état de NetworkManager est en RAM), puis
+# coupée quand le filaire monte. Lancé par NetworkManager-dispatcher (root).
+
+case "$2" in
+  up|down) ;;
+  *) exit 0 ;;
+esac
+
+if nmcli -t -f TYPE,STATE device | grep -qx 'ethernet:connected'; then
+  voulu=disabled
+else
+  voulu=enabled
+fi
+
+if [ "$(nmcli radio wifi)" != "$voulu" ]; then
+  if [ "$voulu" = enabled ]; then
+    nmcli radio wifi on
+  else
+    nmcli radio wifi off
+  fi
+  logger -t aibox-wifi-secours "radio Wi-Fi : $voulu (événement $2 sur $1)"
+fi

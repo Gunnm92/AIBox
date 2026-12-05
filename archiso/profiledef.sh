@@ -33,6 +33,8 @@ file_permissions=(
   ["/usr/lib/ds5dongle/ds5dongle-loopback-stop"]="0:0:755"
   ["/usr/local/sbin/aibox-setup-disk"]="0:0:755"
   ["/usr/local/lib/aibox/"]="0:0:755"
+  # NetworkManager refuse un script dispatcher qui n'est pas exécutable par root.
+  ["/etc/NetworkManager/dispatcher.d/50-aibox-wifi-secours"]="0:0:755"
   # Venv de Selkies (build.sh) : mkarchiso ne garde pas les droits des fichiers
   # copiés, ses scripts seraient en 644 (build d'essai du 27/11/2026).
   ["/opt/selkies/bin/"]="0:0:755"

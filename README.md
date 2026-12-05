@@ -332,7 +332,7 @@ Tous disponibles dans les dépôts CachyOS (vérifié le 26/09/2026) :
 
 - **Budget mémoire** : les cibles ci-dessus sont à mesurer sur la machine.
 - **Cohabitation jeu/LLM** : décharger le modèle au démarrage de la session TV, ou non ? Taille maximale de modèle ?
-- **Réseau et Bluetooth** : Ethernet ou Wi-Fi, quel adaptateur, stabilité de la reconnexion de la DualSense.
+- **Bluetooth** : quel adaptateur, stabilité de la reconnexion de la DualSense. (Réseau : Ethernet, Wi-Fi coupé sauf panne du filaire, voir [docs/exploitation.md](docs/exploitation.md).)
 - **Allumage de la TV (HDMI-CEC)** : `amdgpu` ne pilote pas la ligne CEC du HDMI (pas de `/dev/cec*`, vérifié le 27/11/2026). Plasma Bigscreen sait s'en servir (libcec) : il faudrait un adaptateur Pulse-Eight USB-CEC et une règle udev pour `/dev/ttyACM*`.
 
 ## Tests
