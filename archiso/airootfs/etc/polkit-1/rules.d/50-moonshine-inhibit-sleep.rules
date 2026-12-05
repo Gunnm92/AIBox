@@ -1,0 +1,10 @@
+// Moonshine (repris de l'amont, dist/50-moonshine-inhibit-sleep.rules) :
+// inhibition de la veille pendant un stream (inhibit_sleep de config.toml).
+// Moonshine tourne sans session logind, qui refuse sinon l'inhibition.
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.login1.inhibit" ||
+         action.id == "org.freedesktop.login1.inhibit-block-sleep")
+        && subject.isInGroup("moonshine")) {
+        return polkit.Result.YES;
+    }
+});

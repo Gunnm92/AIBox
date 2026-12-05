@@ -25,6 +25,10 @@ export AIBOX_WORK="$work_dir"   # pour tools/whitesur.sh
 # Selkies (bureau d'administration dans le navigateur), installé par pip dans
 # /opt/selkies : version épinglée, comme SteamBox.
 selkies_version="2.2.1"
+# Moonshine : notre version, moonshine-ds (DualSense USB/IP), release GitHub
+# épinglée avec son empreinte. Archive usr/ posée telle quelle dans l'image.
+moonshine_tag="v0.21.0-ds5.4"
+moonshine_sha256="e86e90539901ac5177331df34ebd35ba7d1d652876ee5440ed2d75f900e611e4"
 test_key=0
 [[ "${1:-}" == "--test-key" ]] && test_key=1
 
@@ -105,6 +109,16 @@ echo "Certificat HTTPS : $san" >&2
 # --- Thème WhiteSur (thème GTK, icônes, curseurs), compilé une fois puis en cache ---
 ws_tar="$("$root/tools/whitesur.sh")"
 
+# --- Moonshine (moonshine-ds), téléchargé une fois puis en cache ---
+moonshine_tar="$work_dir/dl/moonshine-ds-$moonshine_tag-x86_64.tar.gz"
+if [[ ! -s "$moonshine_tar" ]]; then
+    curl -fsSL --retry 3 -o "$moonshine_tar.part" \
+        "https://github.com/Gunnm92/moonshine-ds/releases/download/$moonshine_tag/moonshine-ds-$moonshine_tag-x86_64.tar.gz"
+    mv "$moonshine_tar.part" "$moonshine_tar"
+fi
+echo "$moonshine_sha256  $moonshine_tar" | sha256sum -c --quiet \
+    || { echo "Moonshine : empreinte inattendue ($moonshine_tar)" >&2; exit 1; }
+
 # Le dossier de travail de mkarchiso reste dans le conteneur (supprimé à la fin) ;
 # seuls le cache des paquets et l'ISO sont gardés sur le disque.
 engine run --rm --privileged \
@@ -113,17 +127,21 @@ engine run --rm --privileged \
     -e KEYS="$keys_dir" -e WORK="$work_dir" -e OUT="$out_dir" \
     -e ROOT="$root" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
     -e AIBOX_VERSION="$AIBOX_VERSION" -e WS_TAR="$ws_tar" -e SELKIES_VERSION="$selkies_version" \
+    -e MOONSHINE_TAR="$moonshine_tar" \
     "$image" bash -euo pipefail -c '
         pacman -Syu --noconfirm --needed archiso grub erofs-utils libisoburn mtools dosfstools \
-            gcc make wayland libxkbcommon python >/dev/null
+            python >/dev/null
         cp -a "$ROOT/archiso" /tmp/profile
-        # evdev-bridge (clavier et souris de Moonlight dans le bureau d administration)
-        cp -a "$ROOT/evdev-bridge" /tmp/evdev-bridge
-        make -s -C /tmp/evdev-bridge
         air=/tmp/profile/airootfs
         install -D -m 0644 "$WORK/authorized_keys" "$air/etc/ssh/authorized_keys/default"
         install -m 0600 "$WORK/web.htpasswd" "$air/etc/aibox/web.htpasswd"
-        install -D -m 0755 /tmp/evdev-bridge/evdev-bridge-native "$air/usr/local/bin/evdev-bridge-native"
+        # Moonshine (moonshine-ds) : binaire, moonshine-gamescope, couche Vulkan
+        # ferriscope, règles udev 60/72-moonshine.
+        mkdir /tmp/moonshine
+        tar -xzf "$MOONSHINE_TAR" -C /tmp/moonshine --strip-components=1
+        cp -a /tmp/moonshine/usr/. "$air/usr/"
+        [[ -x "$air/usr/bin/moonshine" && -x "$air/usr/bin/moonshine-gamescope" ]] \
+            || { echo "Moonshine absent de l archive" >&2; exit 1; }
         # WhiteSur : usr/share/themes et usr/share/icons (tools/whitesur.sh)
         tar --zstd -C "$air" -xf "$WS_TAR"
         # Partages NAS par défaut (aibox nas) : keys/nas-mounts et keys/nas.cred
@@ -158,6 +176,8 @@ engine run --rm --privileged \
         /opt/selkies/bin/python -c "import json,sys;p=sys.argv[1];m=json.load(open(p));m[\"name\"]=m[\"short_name\"]=\"AIBox\";json.dump(m,open(p,\"w\"))" "$W/manifest.json"
         { grep -q "<title>AIBox</title>" "$W/index.html" && grep -q "\"name\": \"AIBox\"" "$W/manifest.json"; } \
             || { echo "Selkies : nom et logo AIBox non appliqués" >&2; exit 1; }
+        # Barre du haut cachée au chargement (Ctrl+Maj+M l affiche) ; échec = build en échec.
+        /opt/selkies/bin/python -I "$ROOT/tools/selkies-barre-cachee.py" "$W"
         mkdir -p "$air/opt"
         cp -a /opt/selkies "$air/opt/selkies"
         chown -R "$HOST_UID:$HOST_GID" "$WORK/pip"

@@ -101,6 +101,6 @@ Les applications au démarrage (`~/.config/autostart`, `/etc/xdg/autostart`) son
 - `airootfs/` : les fichiers copiés dans l'image ;
 - `grub/` : le menu de l'ISO.
 
-Le build ajoute aussi Selkies (venv pip dans `/opt/selkies`, version épinglée dans `build.sh`), evdev-bridge (compilé) et les secrets de `keys/`.
+Le build ajoute aussi Selkies (venv pip dans `/opt/selkies`, version épinglée dans `build.sh`, barre du haut cachée au chargement par `tools/selkies-barre-cachee.py`), Moonshine (archive de la release `moonshine-ds` épinglée, posée dans `/usr`) et les secrets de `keys/`. `airootfs/root/customize_airootfs.sh` termine le build dans l'image (capacités de `nethogs`, schémas GSettings…).
 
 Détails pratiques : [iso.md](iso.md).

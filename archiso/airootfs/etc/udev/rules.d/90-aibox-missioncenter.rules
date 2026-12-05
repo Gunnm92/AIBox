@@ -1,0 +1,3 @@
+# Mission Center : consommation du CPU (RAPL), lisible par tous comme le fait
+# son script « valeurs supplémentaires » (sinon root seul).
+SUBSYSTEM=="powercap", KERNEL=="intel-rapl*", RUN+="/usr/bin/chmod a+r /sys/%p/energy_uj"

@@ -54,6 +54,10 @@ plasma-nm
 kscreen
 xdg-desktop-portal-kde
 konsole
+# Mission Center : gestionnaire de tâches (applis, processus, CPU/GPU/mémoire/
+# disque/réseau) ; nethogs : son débit réseau par processus (customize_airootfs.sh).
+mission-center
+nethogs
 dolphin
 kate
 # Volume par sortie et par canal (son de la manette, sorties HDMI…)
@@ -117,10 +121,9 @@ gamemode
 lib32-gamemode
 lib32-libpulse
 
-# Sunshine (dépôts CachyOS) : diffusion du bureau d'administration vers
-# Moonlight (VAAPI) ; lancé à la main, pas au démarrage. Sous KWin, sans clavier
-# ni souris (evdev-bridge ne parle qu'aux compositeurs wlroots).
-sunshine
+# Moonshine (moonshine-ds, release GitHub posée par build.sh, pas un paquet) :
+# streaming vers Moonlight, lancé à la main. Son bac à sable : bubblewrap.
+bubblewrap
 
 # Jeux Windows au format Batocera (.wsquashfs) : wsquashfs-launcher n'est plus
 # dans l'image (binaire installé à part, dans ~/.local/bin) ; les runners

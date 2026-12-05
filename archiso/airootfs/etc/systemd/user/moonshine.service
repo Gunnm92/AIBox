@@ -1,0 +1,25 @@
+[Unit]
+Description=Moonshine (moonshine-ds) : streaming vers Moonlight, lancé à la main
+# Pas au démarrage : systemctl --user start moonshine. Remplace Sunshine
+# (05/12/2026, comme SteamBox) : Moonshine fait son propre compositeur (une
+# session par client, à sa résolution), son serveur Pulse, sa découverte mDNS
+# et son bac à sable (bubblewrap). Plus besoin d'evdev-bridge ni de capture
+# du bureau. Binaire : release Gunnm92/moonshine-ds (build.sh).
+
+[Service]
+# Les applis de la session Moonlight ne doivent pas s'afficher sur le bureau
+# d'administration (DefaultEnvironment de user.conf.d) : Moonshine fixe les siens.
+UnsetEnvironment=WAYLAND_DISPLAY DISPLAY
+Environment=MOONSHINE_LOG=moonshine=info
+# Config : ~/.config/moonshine/config.toml, sur le disque de données ; créée
+# par Moonshine si absente, modifiable dans son panneau (https://<ip>:47990).
+ExecStart=/usr/bin/moonshine %h/.config/moonshine/config.toml
+# Comme l'amont : relancé quelle que soit la sortie. Il sort avec le code 1
+# sur SIGTERM : sans SuccessExitStatus, chaque arrêt laisserait l'unité en échec.
+Restart=always
+RestartSec=2
+SuccessExitStatus=1
+# Comme l'unité de l'amont : le bac à sable donne à chaque appli son propre
+# gestionnaire systemd, qui crée ses cgroups ; Moonshine reste dans « main ».
+Delegate=yes
+DelegateSubgroup=main

@@ -1,0 +1,5 @@
+# Mission Center : pas de fenêtre « Enabling Additional Values » au premier
+# lancement : ce que fait son script (pkexec) est fait au build
+# (customize_airootfs.sh, 90-aibox-missioncenter.rules).
+[io.missioncenter.MissionCenter]
+first-time-running=false

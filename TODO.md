@@ -16,7 +16,6 @@ Une petite interface, agréable à utiliser, pour se passer du terminal pour les
 
 ## Suites du passage à KDE (27/11/2026)
 
-- **Sunshine** : clavier et souris de Moonlight sous le KWin du bureau d'administration. evdev-bridge ne parle qu'aux protocoles de wlroots ; à adapter (fake-input ou libei de KWin), ou retirer Sunshine.
 - **Widgets de la TV** : actualités, météo, machine (anciennes cartes quickshell, retirées) en plasmoïdes pour l'accueil de Bigscreen, si l'accueil seul ne suffit pas.
 - **Favoris de Bigscreen** : poser Steam (TV), Moonlight et Bureau en favoris par défaut au premier démarrage, s'ils manquent.
 - **HDMI-CEC** : adaptateur Pulse-Eight USB-CEC (libcec, déjà tiré par Bigscreen) et règle udev pour `/dev/ttyACM*`, si on veut piloter la TV à la télécommande.

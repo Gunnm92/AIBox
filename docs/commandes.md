@@ -72,7 +72,7 @@ Ils sont dans `/usr/local/lib/aibox/`, hors du `PATH`.
 | `aibox-code-server` (utilisateur) | code-server (VS Code dans le navigateur) |
 | `aibox-admin.target` (utilisateur) | Bureau d'administration : Selkies (`aibox-admin-selkies`), KWin et Plasma imbriqués (`aibox-admin-plasma`, `admin-session`), nginx sur 6080 (`aibox-admin-web`) |
 | `aibox-session-env` (autostart de Plasma) | Publie l'affichage de chaque session Plasma : `aibox-tv.env` (TV, pour `aibox tv-run`), lien `wayland-admin` (bureau, pour Selkies) |
-| `aibox-evdev-bridge` (utilisateur) | Clavier et souris de Moonlight, démarré avec Sunshine ; écrit pour labwc, sans effet sous le KWin du bureau |
+| `moonshine` (utilisateur) | Streaming vers Moonlight (`moonshine-ds`), lancé à la main : `systemctl --user start moonshine` ([exploitation.md](exploitation.md#moonshine-streaming-vers-moonlight)) |
 
 ## Fichiers de réglages
 
@@ -85,4 +85,3 @@ Les réglages de l'image sont dans `/etc/aibox/`. Pour en changer un, copie le f
 | `~/.config/aibox/proton.conf` | `aibox run-exe` : Proton imposé (`PROTON=…`) |
 | `~/.config/aibox/tv-mode` | `aibox tv-mode` |
 | `~/.config/aibox/ds5-mode` | `aibox ds5-mode` (`natif` par défaut) |
-| `~/.config/aibox/keyboard.env` | Disposition du clavier rejoué par evdev-bridge (Sunshine) |
