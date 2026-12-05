@@ -59,6 +59,23 @@ basculer() {
     done
 }
 
+# La capture de Selkies (pcmflux) doit rester sur selkies.monitor. Ouverte
+# pendant que selkies est la sortie par défaut, pipewire-pulse la fait suivre
+# la sortie par défaut : au retour sur la TV, elle écoutait la TV (essai du
+# 05/12/2026). Un déplacement explicite la fixe.
+fixer_capture() {
+    local im flux
+    im="$(pactl list short sources 2>/dev/null | awk -v n="$SELKIES.monitor" '$2 == n { print $1; exit }')"
+    [[ -n "$im" ]] || return 0
+    for flux in $(pactl list source-outputs 2>/dev/null | awk -v im="$im" '
+            /^Source Output #/ { id = substr($3, 2); src = "" }
+            /^\tSource: / { src = $2 }
+            /application.name = "pcmflux"/ && src != im { print id }'); do
+        pactl move-source-output "$flux" "$SELKIES.monitor" 2>/dev/null \
+            && echo "Capture de Selkies ($flux) remise sur $SELKIES.monitor"
+    done
+}
+
 sel_avant=0; tv_avant=0; cible=""
 while true; do
     if selkies_connecte; then sel=1; else sel=0; fi
@@ -79,5 +96,6 @@ while true; do
         [[ -n "$sortie_tv" ]] || retenir_tv
         basculer "$SELKIES" "$sortie_tv"
     fi
+    fixer_capture
     sleep 2
 done
