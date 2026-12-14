@@ -67,6 +67,11 @@ Chaque entrée donne le symptôme, la cause et ce qu'il faut faire. Ajoute une e
 - **Cause** : `kwin_wayland_wrapper`, lancé par `startplasma-wayland`, prend le premier `wayland-N` libre **à partir de 1**, jamais `wayland-0`, et ignore `--socket`. Selkies fait de même. Les noms dépendent donc de l'ordre de démarrage.
 - **Solution** : rien n'est écrit en dur. L'autostart `aibox-session-env` relie `wayland-admin` au socket du KWin du bureau, et Selkies vise ce nom (`SELKIES_APP_WAYLAND_DISPLAY`). `admin-session` efface le lien au démarrage. La TV publie le sien dans `aibox-tv.env`.
 
+### KWin et plasmashell à 50-100 % de CPU sans navigateur connecté (14/12/2026)
+- **Symptôme** : `kwin_wayland` (bureau) vers 55 % et `plasmashell` vers 95 %, pendant des heures, sans client Selkies. Tout redevient normal dès qu'un navigateur se connecte. plasmashell ne répond plus sur D-Bus.
+- **Cause** : PowerDevil éteint l'écran de KWin après un temps d'inactivité (`kscreen-doctor --dpms show` : `off`). Cet écran est virtuel (compositeur de Selkies) : éteint, KWin ne redessine plus et garde les tampons de plasmashell. Quand plasmashell doit redessiner (déclencheur observé : la sortie son HDMI de la TV qui disparaît et réapparaît plusieurs fois, TV éteinte), il les épuise, et Mesa attend qu'un tampon se libère en multipliant les allers-retours Wayland avec KWin (`wl_display_roundtrip_queue` depuis `libEGL_mesa`, vu avec gdb). La connexion de Selkies reconfigure l'écran, ce qui le rallume.
+- **Solution** : `admin-session` met `/usr/local/share/aibox/admin-xdg` en tête de `XDG_CONFIG_DIRS` ; son `powerdevilrc` n'éteint ni n'assombrit l'écran. Seul le bureau d'administration le voit : la TV s'éteint toujours. Pour débloquer à chaud : `WAYLAND_DISPLAY=wayland-admin kscreen-doctor --dpms on`.
+
 ### Selkies injecte le clavier dans son propre compositeur (27/11/2026)
 - **Cause** : sans `SELKIES_APP_WAYLAND_DISPLAY`, Selkies cherche « le » compositeur imbriqué parmi les sockets `wayland-<chiffres>`. Avec la TV en plus, il en voit plusieurs et se rabat sur le sien (« Multiple candidate app-compositor sockets »). Les touches non ASCII se perdent alors (constaté sur SteamBox).
 - **Solution** : `SELKIES_APP_WAYLAND_DISPLAY=wayland-admin` (voir plus haut).

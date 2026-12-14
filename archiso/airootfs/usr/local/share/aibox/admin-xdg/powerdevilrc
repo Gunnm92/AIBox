@@ -1,0 +1,11 @@
+# Bureau d'administration seulement (14/12/2026) : ajouté en tête de
+# XDG_CONFIG_DIRS par admin-session, donc valeurs par défaut de PowerDevil pour
+# cette session ; un réglage fait dans Paramètres (~/.config/powerdevilrc)
+# passe devant. La session TV ne le voit pas : la TV s'éteint toujours.
+# L'écran de KWin est virtuel (compositeur de Selkies) : éteint, KWin ne
+# redessine plus et garde les tampons de plasmashell, dont Mesa attend alors la
+# libération en boucle (KWin et plasmashell à 50-100 % de CPU, voir
+# docs/problemes-connus.md).
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false

@@ -66,10 +66,15 @@ fc-cache 2>/dev/null || true
 # « selkies »), pas sur la TV (essai du 27/11/2026).
 # QT_QPA_PLATFORM : repli X11 pour les applis Qt sans greffon Wayland (AppImage).
 # XDG_DATA_DIRS : applis Flatpak (système et utilisateur) dans le menu.
+# XDG_CONFIG_DIRS : réglages par défaut propres à cette session, avant /etc/xdg
+# (startplasma ajoute ~/.config/kdedefaults devant). PowerDevil n'y éteint pas
+# l'écran : écran virtuel éteint, KWin ne redessine plus et plasmashell tourne
+# à vide (14/12/2026, voir admin-xdg/powerdevilrc).
 unset DISPLAY
 export WAYLAND_DISPLAY="$hote" XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE \
     XDG_SESSION_DESKTOP=plasma DESKTOP_SESSION=plasma \
     KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 PULSE_SINK=selkies \
     "QT_QPA_PLATFORM=wayland;xcb" \
-    XDG_DATA_DIRS="${HOME}/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share"
+    XDG_DATA_DIRS="${HOME}/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share" \
+    XDG_CONFIG_DIRS="/usr/local/share/aibox/admin-xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 exec startplasma-wayland
